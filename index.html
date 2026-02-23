@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>再次，這個夏天，我們。</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+        :root {
+            --line-green: #06C755;
+            --line-bg: #9bbbd4;
+            --text-dark: #111;
+            --text-gray: #888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Noto Sans TC', sans-serif;
+            background-color: #121212;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        /* 반응형 스케일 래퍼 */
+        .device-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 1. 아이폰 껍데기 */
+        .iphone {
+            width: 310px; 
+            height: 630px; 
+            flex-shrink: 0;
+            background-color: #000;
+            border-radius: 38px; 
+            border: 10px solid #222;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), inset 0 0 0 3px #000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 모바일 최적화: 화면이 작을 때 폰 크기 축소 */
+        @media (max-height: 650px), (max-width: 330px) {
+            .iphone { transform: scale(0.85); }
+        }
+        @media (max-height: 550px) {
+            .iphone { transform: scale(0.75); }
+        }
+
+        .notch {
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 100px; height: 22px; background-color: #222;
+            border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 50;
+        }
+
+        .status-bar {
+            position: absolute; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between;
+            padding: 8px 18px 0; color: #fff; font-size: 11px; font-weight: 600;
+            z-index: 45; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            pointer-events: none; transition: color 0.2s, text-shadow 0.2s;
+        }
+
+        /* 2. 홈 화면 */
+        #home-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            z-index: 10; display: flex; flex-direction: column; transition: opacity 0.3s ease;
+        }
+
+        .ios-apps {
+            flex-grow: 1; padding: 40px 15px 0;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 55px; gap: 15px 10px; align-content: start; justify-items: center;
+        }
+
+        .app-icon {
+            width: 48px; height: 48px; border-radius: 10px; background-size: cover;
+            background-position: center; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .app-icon:active { transform: scale(0.92); }
+
+        .app-music { background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Apple_Music_icon.svg/2048px-Apple_Music_icon.svg.png'); background-color: white;}
+        .app-line { background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/LINE_logo.svg/2048px-LINE_logo.svg.png'); background-color: white; }
+        .app-weather { background: linear-gradient(180deg, #4A90E2, #50E3C2); }
+        .app-photos { background: linear-gradient(45deg, #FF512F, #DD2476); }
+        .app-notes { background: linear-gradient(180deg, #FDEB71, #F8D800); }
+        .app-calendar { background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ff3b30; font-weight: bold; font-size: 9px;}
+        .app-calendar::after { content: "18"; font-size: 18px; color: #000; line-height: 1; }
+
+        .dock {
+            position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+            width: 90%; height: 65px; background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px); border-radius: 20px;
+            display: flex; justify-content: space-evenly; align-items: center;
+        }
+
+        /* 알림 팝업 */
+        .notification {
+            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+            width: 92%; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px); border-radius: 16px; padding: 10px 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: top 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 20; cursor: pointer;
+        }
+        .notification.show { top: 35px; }
+        .notif-header { display: flex; align-items: center; margin-bottom: 4px; }
+        .line-icon-s { width: 14px; height: 14px; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/LINE_logo.svg/2048px-LINE_logo.svg.png') center/cover; border-radius: 3px; margin-right: 6px; }
+        .sender { font-size: 12px; font-weight: 600; color: #000; }
+        .time { margin-left: auto; font-size: 10px; color: #666; }
+        /* 수정됨: 알림창 텍스트 넘침 방지 */
+        .message-cn { font-size: 12px; color: #111; margin-bottom: 2px; font-weight: 500; word-break: break-word; overflow-wrap: break-word;}
+        .message-kr { font-size: 11px; color: #666; word-break: break-word; overflow-wrap: break-word;}
+
+        .reply-action {
+            position: absolute; bottom: -80px; left: 50%; transform: translateX(-50%);
+            background: var(--line-green); color: white;
+            padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700;
+            transition: bottom 0.4s ease; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(6, 199, 85, 0.3); white-space: nowrap; z-index: 25;
+        }
+        .reply-action.show { bottom: 90px; }
+
+        /* 3. 뮤직 플레이어 */
+        #music-player {
+            position: absolute; top: 100%; left: 0; width: 100%; height: 100%;
+            background: rgba(20, 20, 20, 0.95); backdrop-filter: blur(20px);
+            z-index: 30; transition: top 0.4s ease; display: flex; flex-direction: column;
+            padding: 40px 15px 15px; color: white;
+        }
+        #music-player.show { top: 0; }
+        .music-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 16px; font-weight: 600;}
+        
+        .close-btn { font-size: 24px; cursor: pointer; color: #ccc; transition: color 0.2s; }
+        .close-btn:hover { color: #fff; }
+
+        /* LP 플레이어 팝업 창 UI */
+        #lp-player-container {
+            display: flex; align-items: center; background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            opacity: 0; max-height: 0; padding: 0 15px; overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(-10px); margin-bottom: 0;
+        }
+        #lp-player-container.show {
+            opacity: 1; max-height: 100px; padding: 15px; margin-bottom: 15px; transform: translateY(0);
+        }
+        .lp-vinyl {
+            width: 50px; height: 50px; border-radius: 50%; background: #111;
+            border: 2px solid #2a2a2a; position: relative; display: flex;
+            justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+        .lp-vinyl.spin {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .lp-vinyl::before {
+            content: ''; position: absolute; width: 40px; height: 40px;
+            border-radius: 50%; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .lp-vinyl::after {
+            content: ''; position: absolute; width: 30px; height: 30px;
+            border-radius: 50%; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .lp-cover { width: 20px; height: 20px; border-radius: 50%; z-index: 2; }
+        .lp-hole { position: absolute; width: 4px; height: 4px; background: #121212; border-radius: 50%; z-index: 3; }
+        /* 수정됨: 컨테이너 오버플로우 숨김 및 말줄임표 처리 */
+        .lp-info-box { flex-grow: 1; overflow: hidden; }
+        .lp-title { font-size: 13px; font-weight: bold; color: var(--line-green); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lp-artist { font-size: 10px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .music-list { list-style: none; overflow-y: auto; padding-bottom: 20px; }
+        .music-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+        .music-cover { width: 36px; height: 36px; border-radius: 6px; margin-right: 12px; background-color: #333; background-size: cover; background-position: center; flex-shrink: 0;}
+        /* 수정됨: 컨테이너 오버플로우 숨김 및 말줄임표 처리 */
+        .music-info { flex-grow: 1; overflow: hidden; }
+        .music-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .music-artist { font-size: 10px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .playing-indicator { display: none; color: var(--line-green); font-size: 10px; font-weight: bold; flex-shrink: 0; margin-left: 8px;}
+        .music-item.playing .playing-indicator { display: block; }
+        .music-item.playing .music-title { color: var(--line-green); }
+
+        /* 앨범 커버 */
+        .cover-1 { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+        .cover-2 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .cover-3 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .cover-4 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        .cover-5 { background: linear-gradient(135deg, #cfd9df, #e2ebf0); }
+        .cover-6 { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+        .cover-7 { background: linear-gradient(135deg, #f6d365, #fda085); }
+        .cover-8 { background: linear-gradient(135deg, #0052D4, #4364F7); }
+        .cover-9 { background: linear-gradient(135deg, #0ba360, #3cba92); }
+
+        /* 4. LINE 앱 UI */
+        #line-app {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #fff; z-index: 40; display: none; flex-direction: column;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .line-status-bg { height: 30px; background: #fff; flex-shrink: 0; }
+        
+        .line-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 5px 15px 10px; background: #fff; flex-shrink: 0; border-bottom: 1px solid #f0f0f0;
+        }
+        .line-back-home { font-size: 14px; color: #111; cursor: pointer; display: flex; align-items: center; font-weight: 500;}
+        .line-back-home::before { content: "‹"; font-size: 24px; margin-right: 4px; margin-top: -2px; }
+        .line-header h2 { font-size: 18px; font-weight: 700; color: #000; position: absolute; left: 50%; transform: translateX(-50%); }
+        .line-header-icons span { font-size: 16px; color: #000; margin-left: 10px; cursor: pointer; }
+
+        .line-content { flex-grow: 1; overflow-y: auto; padding: 0 15px; }
+        
+        .my-profile { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; margin-bottom: 8px; }
+        .my-avatar { width: 40px; height: 40px; border-radius: 14px; background: #ddd; margin-right: 12px; flex-shrink: 0; }
+        .my-name { font-size: 14px; font-weight: 600; }
+        .section-title { font-size: 11px; color: var(--text-gray); margin: 10px 0 6px; font-weight: 500; }
+
+        .friend-item { display: flex; align-items: center; padding: 10px 0; cursor: pointer; transition: background 0.2s; }
+        .friend-item:active { background-color: #f9f9f9; }
+        .friend-avatar { width: 38px; height: 38px; border-radius: 14px; margin-right: 12px; object-fit: cover; border: 1px solid #f0f0f0; flex-shrink: 0;}
+        .friend-info { display: flex; flex-direction: column; justify-content: center; }
+        .friend-name { font-size: 14px; font-weight: 500; color: #111; } 
+
+        .line-tab-bar {
+            height: 55px; background: #fafafa; border-top: 1px solid #eaeaea;
+            display: flex; justify-content: space-around; align-items: center; flex-shrink: 0; padding-bottom: 8px; 
+        }
+        .tab-icon { display: flex; flex-direction: column; align-items: center; color: #ccc; font-size: 16px; cursor: pointer; }
+        .tab-icon.active { color: #111; }
+        .tab-icon span { font-size: 9px; margin-top: 3px; font-weight: 600; }
+
+        /* 5. 단체 채팅방 팝업 */
+        #chat-room {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--line-bg); z-index: 80; display: none; flex-direction: column;
+            animation: slideRight 0.3s ease-out;
+        }
+        @keyframes slideRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .chat-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 35px 15px 10px; background: #9bbbd4; flex-shrink: 0; color: #111;
+        }
+        .chat-back { font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; }
+        .chat-back::before { content: "‹"; font-size: 26px; margin-right: 4px; margin-top: -2px;}
+        .chat-title { font-size: 15px; font-weight: 600; }
+        .chat-menu { font-size: 20px; cursor: pointer; }
+
+        .chat-content { flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        .chat-message { display: flex; align-items: flex-start; gap: 8px; }
+        .chat-msg-avatar { width: 32px; height: 32px; border-radius: 10px; object-fit: cover; flex-shrink: 0;}
+        .chat-msg-info { display: flex; flex-direction: column; gap: 4px; max-width: 70%; }
+        .chat-msg-name { font-size: 11px; color: #444; }
+        
+        /* 수정됨: 채팅 말풍선 글자 넘침 방지 (keep-all -> break-word) */
+        .chat-bubble {
+            background: #fff; padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4;
+            color: #111; box-shadow: 0 1px 2px rgba(0,0,0,0.05); border-top-left-radius: 2px; 
+            word-break: break-word; overflow-wrap: break-word;
+        }
+        
+        .chat-input-area { height: 50px; background: #fff; flex-shrink: 0; display: flex; align-items: center; padding: 0 15px; gap: 10px; }
+        .chat-input-box { flex-grow: 1; height: 32px; background: #f2f2f2; border-radius: 16px; border: none; padding: 0 15px; font-size: 12px; outline: none;}
+
+        /* 6. 캐릭터 프로필 팝업 */
+        #profile-popup {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #2b3036; z-index: 60; display: none; flex-direction: column; align-items: center; color: white;
+        }
+        .profile-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            filter: blur(15px) brightness(0.4); z-index: -1; transform: scale(1.1);
+        }
+        .profile-top { width: 100%; padding: 35px 15px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .profile-back { font-size: 16px; font-weight: 400; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.5); display: flex; align-items: center; }
+        .profile-back::before { content: "×"; font-size: 26px; margin-right: 5px; margin-top: -3px; }
+        
+        .profile-main { flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 30px; width: 100%; }
+        .profile-large-avatar {
+            width: 80px; height: 80px; border-radius: 25px; object-fit: cover;
+            margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            cursor: pointer; flex-shrink: 0;
+        }
+        .profile-large-name { font-size: 18px; font-weight: 600; margin-bottom: 30px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+
+        .profile-actions { display: flex; gap: 20px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 20px; width: 85%; justify-content: center; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .action-circle {
+            width: 38px; height: 38px; border-radius: 50%; background: transparent; 
+            display: flex; justify-content: center; align-items: center; font-size: 16px; margin-bottom: 6px;
+        }
+        .action-btn span { font-size: 10px; font-weight: 500; }
+
+        /* 7. 캐릭터 상세 정보 팝업 */
+        #detail-popup {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #f2f2f7; z-index: 70; display: none; flex-direction: column; color: #111;
+        }
+        .detail-header {
+             display: flex; justify-content: space-between; align-items: center;
+             padding: 35px 15px 10px; background: #fff; border-bottom: 1px solid #ddd;
+        }
+        .detail-back { font-size: 14px; font-weight: 500; color: #007aff; cursor: pointer; display: flex; align-items: center;}
+        .detail-back::before { content: "‹"; font-size: 24px; margin-right: 4px; margin-top: -2px;}
+        .detail-title { font-size: 15px; font-weight: 600; }
+        .detail-header-empty { width: 30px; } 
+        
+        .detail-content { flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+        .detail-top-avatar {
+            width: 70px; height: 70px; border-radius: 50%; object-fit: cover;
+            margin: 10px 0 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 3px solid #fff; flex-shrink: 0;
+        }
+        .detail-card {
+            background: #fff; border-radius: 12px; padding: 15px 20px; margin-bottom: 12px; width: 100%;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+        }
+        .detail-info-list { list-style: none; padding: 0; width: 100%;}
+        .detail-info-list li { display: flex; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 12px; line-height: 1.4; }
+        .detail-info-list li:last-child { border-bottom: none; padding-bottom: 0;}
+        .detail-label { font-weight: 600; color: #666; width: 60px; flex-shrink: 0; }
+        
+        /* 수정됨: 상세 정보 리스트 글자 넘침 방지 (keep-all -> break-word) */
+        .detail-value { color: #111; flex-grow: 1; word-break: break-word; overflow-wrap: break-word;}
+
+        /* 8. 사진 확대 뷰어 추가 */
+        #image-viewer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 100;
+            display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.2s ease;
+        }
+        #image-viewer.show { opacity: 1; }
+        #image-viewer img { max-width: 90%; max-height: 80%; border-radius: 10px; object-fit: contain; }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgm-1" src="다시 이 여름 우리는.mp3" preload="metadata"></audio>
+    <audio id="bgm-2" src="7번 타자의 유예.mp3" preload="metadata"></audio>
+    <audio id="bgm-3" src="소꿉친구라는 이름의 흉터.mp3" preload="metadata"></audio>
+    <audio id="bgm-4" src="완벽한 균열.mp3" preload="metadata"></audio>
+    <audio id="bgm-5" src="옥상의 무채색 도시.mp3" preload="metadata"></audio>
+    <audio id="bgm-6" src="베이시스트의 가면.mp3" preload="metadata"></audio>
+    <audio id="bgm-7" src="천지미스 볶음면.mp3" preload="metadata"></audio>
+    <audio id="bgm-8" src="혼자 남겨진 항구.mp3" preload="metadata"></audio>
+    <audio id="bgm-9" src="말 없는 이불.mp3" preload="metadata"></audio>
+
+    <div class="device-wrapper">
+        <div class="iphone">
+            <div class="notch"></div>
+            
+            <div class="status-bar" id="status-bar">
+                <span id="clock" style="pointer-events: auto; cursor: pointer; user-select: none;">09:41</span>
+                <span>LTE 🔋</span>
+            </div>
+
+            <div id="home-screen">
+                <div id="sunset-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%); opacity: 0; transition: opacity 0.5s ease; pointer-events: none;"></div>
+                
+                <div class="ios-apps">
+                    <div class="app-icon app-calendar"></div>
+                    <div class="app-icon app-weather"></div>
+                    <div class="app-icon app-photos"></div>
+                    <div class="app-icon app-notes"></div>
+                </div>
+                <div class="dock">
+                    <div class="app-icon app-music" onclick="openMusicPlayer()"></div>
+                    <div class="app-icon app-line" onclick="openLineApp()"></div>
+                </div>
+
+                <div class="notification" id="notification" onclick="showReply()">
+                    <div class="notif-header">
+                        <div class="line-icon-s"></div> 
+                        <span class="sender">張子翰 (장쯔한)</span>
+                        <span class="time">방금</span>
+                    </div>
+                    <div class="message-cn">海洋祭快到了，大家都要來嗎？房間收拾好了。</div>
+                    <div class="message-kr">곧 해양제인데, 다들 올 거야? 방 치워놨는데.</div>
+                </div>
+                <div class="reply-action" id="reply-btn" onclick="openLineApp()">
+                    "閃了。" (나 감.)
+                </div>
+            </div>
+
+            <div id="music-player">
+                <div class="music-header">
+                    <span>播放清單 (재생목록)</span>
+                    <span class="close-btn" onclick="closeMusicPlayer()">×</span>
+                </div>
+                
+                <div id="lp-player-container">
+                    <div class="lp-vinyl">
+                        <div class="lp-cover" id="lp-current-cover"></div>
+                        <div class="lp-hole"></div>
+                    </div>
+                    <div class="lp-info-box">
+                        <div class="lp-title" id="lp-title"></div>
+                        <div class="lp-artist" id="lp-artist"></div>
+                    </div>
+                </div>
+
+                <ul class="music-list">
+                    <li class="music-item" onclick="playMusic(1, this)">
+                        <div class="music-cover cover-1"></div>
+                        <div class="music-info">
+                            <div class="music-title">再次這夏天我們 (다시 이 여름 우리는)</div>
+                            <div class="music-artist">Theme Song</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(2, this)">
+                        <div class="music-cover cover-2"></div>
+                        <div class="music-info">
+                            <div class="music-title">第七棒的猶豫 (7번 타자의 유예)</div>
+                            <div class="music-artist">許皓宇 Theme (쉬하오위 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(3, this)">
+                        <div class="music-cover cover-3"></div>
+                        <div class="music-info">
+                            <div class="music-title">名為青梅竹馬的疤痕 (소꿉친구라는 이름의 흉터)</div>
+                            <div class="music-artist">許皓宇 Theme (쉬하오위 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(4, this)">
+                        <div class="music-cover cover-4"></div>
+                        <div class="music-info">
+                            <div class="music-title">完美的裂痕 (완벽한 균열)</div>
+                            <div class="music-artist">林彧宸 Theme (린위천 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(5, this)">
+                        <div class="music-cover cover-5"></div>
+                        <div class="music-info">
+                            <div class="music-title">頂樓的無色城市 (옥상의 무채색 도시)</div>
+                            <div class="music-artist">林彧宸 Theme (린위천 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(6, this)">
+                        <div class="music-cover cover-6"></div>
+                        <div class="music-info">
+                            <div class="music-title">貝斯手的面具 (베이시스트의 가면)</div>
+                            <div class="music-artist">陳威廷 Theme (천웨이팅 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(7, this)">
+                        <div class="music-cover cover-7"></div>
+                        <div class="music-info">
+                            <div class="music-title">天地美食炒麵 (천지미스 볶음면)</div>
+                            <div class="music-artist">陳威廷 Theme (천웨이팅 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(8, this)">
+                        <div class="music-cover cover-8"></div>
+                        <div class="music-info">
+                            <div class="music-title">孤單留下的港口 (혼자 남겨진 항구)</div>
+                            <div class="music-artist">張子翰 Theme (장쯔한 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                    <li class="music-item" onclick="playMusic(9, this)">
+                        <div class="music-cover cover-9"></div>
+                        <div class="music-info">
+                            <div class="music-title">無言的棉被 (말 없는 이불)</div>
+                            <div class="music-artist">張子翰 Theme (장쯔한 Theme)</div>
+                        </div>
+                        <span class="playing-indicator">▶</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div id="line-app">
+                <div class="line-status-bg"></div>
+                <div class="line-header">
+                    <div class="line-back-home" onclick="closeLineApp()">主頁 (홈)</div>
+                    <h2>好友 (친구)</h2>
+                    <div class="line-header-icons">
+                        <span>🔍</span><span>⚙️</span>
+                    </div>
+                </div>
+                
+                <div class="line-content">
+                    <div class="my-profile">
+                        <div class="my-avatar"></div>
+                        <div class="my-name">我 (나)</div>
+                    </div>
+                    
+                    <div class="section-title">好友 4 (친구 4)</div>
+                    
+                    <div class="friend-item" onclick="openProfile('hao')">
+                        <img src="https://i.postimg.cc/yxxyvs6h/11.webp" class="friend-avatar" alt="하오위">
+                        <div class="friend-info">
+                            <div class="friend-name">許皓宇 (쉬하오위)</div>
+                        </div>
+                    </div>
+
+                    <div class="friend-item" onclick="openProfile('yu')">
+                        <img src="https://i.postimg.cc/nr9QXzhn/2.webp" class="friend-avatar" alt="위천">
+                        <div class="friend-info">
+                            <div class="friend-name">林彧宸 (린위천)</div>
+                        </div>
+                    </div>
+
+                    <div class="friend-item" onclick="openProfile('wei')">
+                        <img src="https://i.postimg.cc/Z5HFtWBY/9.webp" class="friend-avatar" alt="웨이팅">
+                        <div class="friend-info">
+                            <div class="friend-name">陳威廷 (천웨이팅)</div>
+                        </div>
+                    </div>
+
+                    <div class="friend-item" onclick="openProfile('zi')">
+                        <img src="https://i.postimg.cc/fTjYmVvD/4.webp" class="friend-avatar" alt="쯔한">
+                        <div class="friend-info">
+                            <div class="friend-name">張子翰 (장쯔한)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="line-tab-bar">
+                    <div class="tab-icon active">👤<span>好友 (친구)</span></div>
+                    <div class="tab-icon" onclick="openChatRoom()">💬<span>聊天 (대화)</span></div>
+                    <div class="tab-icon">▶️<span>VOOM (VOOM)</span></div>
+                    <div class="tab-icon">📞<span>通話 (통화)</span></div>
+                    <div class="tab-icon">👛<span>錢包 (지갑)</span></div>
+                </div>
+            </div>
+
+            <div id="chat-room">
+                <div class="chat-header">
+                    <div class="chat-back" onclick="closeChatRoom()">返回 (뒤로)</div>
+                    <div class="chat-title">死黨們 (5) (뽕알 친구들 (5))</div>
+                    <div class="chat-menu">≡</div>
+                </div>
+                <div class="chat-content">
+                    <div class="chat-message">
+                        <img src="https://i.postimg.cc/fTjYmVvD/4.webp" class="chat-msg-avatar" alt="쯔한">
+                        <div class="chat-msg-info">
+                            <div class="chat-msg-name">張子翰 (장쯔한)</div>
+                            <div class="chat-bubble">海洋祭快到了，大家都要來嗎？房間收拾好了。<br>(곧 해양제인데, 다들 올 거야? 방 치워놨는데.)</div>
+                        </div>
+                    </div>
+                    <div class="chat-message">
+                        <img src="https://i.postimg.cc/yxxyvs6h/11.webp" class="chat-msg-avatar" alt="하오위">
+                        <div class="chat-msg-info">
+                            <div class="chat-msg-name">許皓宇 (쉬하오위)</div>
+                            <div class="chat-bubble">喔！！我訂好星期五下午的火車了！防波堤集合知道吧？<br>(오!! 나 금요일 오후 기차 예매함! 방파제 집합 알지?)</div>
+                        </div>
+                    </div>
+                    <div class="chat-message">
+                        <img src="https://i.postimg.cc/Z5HFtWBY/9.webp" class="chat-msg-avatar" alt="웨이팅">
+                        <div class="chat-msg-info">
+                            <div class="chat-msg-name">陳威廷 (천웨이팅)</div>
+                            <div class="chat-bubble">喂喂酒錢我出哈哈哈 我星期五晚上到<br>(야야 내가 술 쏜다 ㅋㅋㅋ 나 금요일 저녁 도착임)</div>
+                        </div>
+                    </div>
+                    <div class="chat-message">
+                        <img src="https://i.postimg.cc/nr9QXzhn/2.webp" class="chat-msg-avatar" alt="위천">
+                        <div class="chat-msg-info">
+                            <div class="chat-msg-name">林彧宸 (린위천)</div>
+                            <div class="chat-bubble">我下班就直接過去<br>(난 퇴근하고 바로 감)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <span style="color:#888; font-size:20px; padding-bottom:2px;">+</span>
+                    <input type="text" id="chat-input-box" class="chat-input-box" placeholder="請輸入訊息 (메시지를 입력하세요)" readonly>
+                    <span style="color:#888; font-size:20px; padding-bottom:2px; cursor:pointer; user-select:none;" onclick="triggerEasterEgg2()">☺</span>
+                </div>
+            </div>
+
+            <div id="profile-popup">
+                <div class="profile-bg" id="profile-bg"></div>
+                <div class="profile-top">
+                    <div class="profile-back" onclick="closeProfile()"></div>
+                </div>
+                <div class="profile-main">
+                    <img src="" id="profile-img" class="profile-large-avatar" alt="프로필 사진" onclick="openImageViewer(this.src)">
+                    <div id="profile-name" class="profile-large-name">이름</div>
+                    
+                    <div class="profile-actions">
+                        <div class="action-btn">
+                            <div class="action-circle">💬</div>
+                            <span>聊天 (1:1 채팅)</span>
+                        </div>
+                        <div class="action-btn" onclick="openDetailProfile()">
+                            <div class="action-circle">📝</div>
+                            <span>個人檔案 (프로필)</span>
+                        </div>
+                        <div class="action-btn">
+                            <div class="action-circle">📞</div>
+                            <span>免費通話 (무료통화)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="detail-popup">
+                 <div class="detail-header">
+                    <div class="detail-back" onclick="closeDetailProfile()">返回 (뒤로)</div>
+                    <div class="detail-title">個人檔案 (프로필)</div>
+                    <div class="detail-header-empty"></div>
+                </div>
+                <div class="detail-content" id="detail-content">
+                    </div>
+            </div>
+
+            <div id="image-viewer" onclick="closeImageViewer()">
+                <img id="image-viewer-img" src="" alt="확대된 사진">
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 시계 기본 기능 (이스터에그 4 연동을 위해 글로벌 변수 사용)
+        let clockIntervalId = null;
+        let isTimeTraveling = false;
+
+        function updateTime() {
+            if(isTimeTraveling) return;
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            document.getElementById('clock').innerText = `${hours}:${minutes}`;
+        }
+        updateTime();
+        clockIntervalId = setInterval(updateTime, 10000); 
+
+        // 이스터에그 4: 시계 꾹 누르기 기능 (과거로의 회귀)
+        const clockElement = document.getElementById('clock');
+        let clockPressTimer = null;
+
+        function startTimeTravel(e) {
+            if(isTimeTraveling) return;
+            clockPressTimer = setTimeout(() => {
+                executeTimeTravel();
+            }, 800); // 0.8초 꾹 누르면 발동
+        }
+
+        function cancelTimeTravel() {
+            if(clockPressTimer) clearTimeout(clockPressTimer);
+        }
+
+        clockElement.addEventListener('mousedown', startTimeTravel);
+        clockElement.addEventListener('touchstart', startTimeTravel, {passive: true});
+        clockElement.addEventListener('mouseup', cancelTimeTravel);
+        clockElement.addEventListener('mouseleave', cancelTimeTravel);
+        clockElement.addEventListener('touchend', cancelTimeTravel);
+
+        function executeTimeTravel() {
+            isTimeTraveling = true;
+            clearInterval(clockIntervalId);
+            
+            let rewindCount = 0;
+            let rewindInterval = setInterval(() => {
+                // 연도(2015~2022)가 마구 돌아가는 연출
+                clockElement.innerText = Math.floor(Math.random() * (2022 - 2015 + 1) + 2015);
+                rewindCount++;
+                if(rewindCount > 15) {
+                    clearInterval(rewindInterval);
+                    clockElement.innerText = "20:15"; // 가장 행복했던 시절로 고정
+                    document.getElementById('sunset-overlay').style.opacity = '1';
+                    
+                    setTimeout(() => {
+                        document.getElementById('sunset-overlay').style.opacity = '0';
+                        setTimeout(() => {
+                            isTimeTraveling = false;
+                            updateTime(); // 현재 시간으로 복귀
+                            clockIntervalId = setInterval(updateTime, 10000);
+                        }, 500); // 노을이 걷히는 시간 대기
+                    }, 2000); // 2초간 붉은 노을 유지
+                }
+            }, 50);
+        }
+
+        // 이스터에그 2: 채팅방 숨겨진 메시지 기능
+        let emojiClickCount = 0;
+        let emojiTimer = null;
+        function triggerEasterEgg2() {
+            emojiClickCount++;
+            clearTimeout(emojiTimer);
+            if (emojiClickCount >= 3) {
+                const inputBox = document.getElementById('chat-input-box');
+                const originalPh = inputBox.placeholder;
+                inputBox.placeholder = "";
+                inputBox.value = "其實... 一直很想你。 (사실... 계속 보고 싶었어.)";
+                inputBox.style.color = "#888";
+                
+                setTimeout(() => {
+                    inputBox.value = "";
+                    inputBox.placeholder = originalPh;
+                    emojiClickCount = 0;
+                }, 1500);
+            } else {
+                emojiTimer = setTimeout(() => { emojiClickCount = 0; }, 1000);
+            }
+        }
+
+        // 음악 컨트롤
+        let currentAudio = null;
+        function openMusicPlayer() { document.getElementById('music-player').classList.add('show'); }
+        function closeMusicPlayer() { document.getElementById('music-player').classList.remove('show'); }
+        
+        function stopMusic() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0; 
+                const playingItem = document.querySelector('.music-item.playing');
+                if (playingItem) playingItem.classList.remove('playing');
+                currentAudio = null;
+                
+                // LP 창 숨기기 및 애니메이션 정지
+                const lpContainer = document.getElementById('lp-player-container');
+                if (lpContainer) lpContainer.classList.remove('show');
+                const vinyl = document.querySelector('.lp-vinyl');
+                if (vinyl) vinyl.classList.remove('spin');
+            }
+        }
+        
+        function playMusic(index, element) {
+            const newAudio = document.getElementById(`bgm-${index}`);
+            
+            // 동일한 곡을 다시 누르면 정지 (토글 기능)
+            if (currentAudio === newAudio) {
+                stopMusic();
+                return;
+            }
+            
+            stopMusic(); 
+            if (newAudio) {
+                newAudio.play();
+                currentAudio = newAudio;
+                element.classList.add('playing');
+
+                // 재생 중인 곡 정보를 가져와서 LP UI에 반영
+                const title = element.querySelector('.music-title').innerText;
+                const artist = element.querySelector('.music-artist').innerText;
+                const coverDiv = element.querySelector('.music-cover');
+                
+                // 해당 곡의 커버 색상 클래스 찾기
+                const coverClass = Array.from(coverDiv.classList).find(c => c.startsWith('cover-'));
+                
+                document.getElementById('lp-title').innerText = title;
+                document.getElementById('lp-artist').innerText = artist;
+                document.getElementById('lp-current-cover').className = 'lp-cover ' + (coverClass || '');
+
+                // LP 창 자연스럽게 등장 및 회전 애니메이션 시작
+                document.getElementById('lp-player-container').classList.add('show');
+                document.querySelector('.lp-vinyl').classList.add('spin');
+            }
+        }
+
+        function showNotification() {
+            const notif = document.getElementById('notification');
+            if (!notif.classList.contains('show')) {
+                notif.classList.add('show');
+                document.getElementById('reply-btn').classList.remove('show');
+            }
+        }
+        
+        setTimeout(() => { document.getElementById('notification').classList.add('show'); }, 1500);
+
+        function showReply() { document.getElementById('reply-btn').classList.add('show'); }
+
+        // 라인 앱 열기
+        function openLineApp() {
+            document.getElementById('notification').classList.remove('show');
+            document.getElementById('reply-btn').classList.remove('show');
+
+            document.getElementById('status-bar').style.color = '#000';
+            document.getElementById('status-bar').style.textShadow = 'none';
+
+            document.getElementById('home-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('home-screen').style.display = 'none';
+                document.getElementById('line-app').style.display = 'flex';
+            }, 300);
+        }
+
+        function closeLineApp() {
+            document.getElementById('status-bar').style.color = '#fff';
+            document.getElementById('status-bar').style.textShadow = '0 1px 2px rgba(0,0,0,0.5)';
+
+            document.getElementById('home-screen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('home-screen').style.opacity = '1';
+                document.getElementById('line-app').style.display = 'none';
+            }, 50);
+        }
+
+        // 단체 채팅방
+        function openChatRoom() {
+            document.getElementById('chat-room').style.display = 'flex';
+        }
+        function closeChatRoom() {
+            document.getElementById('chat-room').style.display = 'none';
+        }
+
+        const charData = {
+            hao: { 
+                id: 'hao', name: "許皓宇 (쉬하오위)", img: "https://i.postimg.cc/yxxyvs6h/11.webp",
+                nickname: "皓 (하오)", birth: "1998. 08. 09", current: "台北居住，社會人棒球隊所屬，體育用品店打工中 (타이베이 거주, 사회인 야구팀 소속, 스포츠 용품점 알바 중)", appearance: "181cm，黑褐髮，金眼 (181cm, 흑갈발, 금안)",
+                personality: "ENTP+7w6+so/sx+無害的開朗+暗中察言觀色 (ENTP+7w6+so/sx+무해한 쾌활함+은근한 눈치)", like: "海、棒球、夜市、新朋友、午睡 (바다, 야구, 야시장, 새로운 사람, 낮잠)", dislike: "長時間的沉默、獨自一人的夜晚、問及未來的問題 (긴 침묵, 혼자 있는 밤, 미래 질문)"
+            },
+            yu: { 
+                id: 'yu', name: "林彧宸 (린위천)", img: "https://i.postimg.cc/nr9QXzhn/2.webp",
+                nickname: "彧宸 (위천)", birth: "1998. 03. 14", current: "台北居住，半導體企業新進員工 (타이베이 거주, 반도체 기업 신입사원)", appearance: "178cm，黑髮，深灰褐眼 (178cm, 흑발, 짙은 회갈안)",
+                personality: "ISTJ+1w9+sp/so+完美主義+自我壓抑 (ISTJ+1w9+sp/so+완벽주의+자기 억압)", like: "整理好的書櫃、安靜的凌晨、媽媽休假時做的牛肉麵、均勻出水的原子筆墨水 (정돈된 책장, 조용한 새벽, 엄마가 쉬는 날 해주던 우육면, 균일하게 나오는 볼펜 잉크)", dislike: "突관的肢體接觸、被發現弱點、\"你不是什麼都做得很好嗎\"這類的話、聚餐 (갑작스런 접촉, 약점 들키기, \"넌 다 잘하잖아.\"같은 말, 회식)"
+            },
+            wei: { 
+                id: 'wei', name: "陳威廷 (천웨이팅)", img: "https://i.postimg.cc/Z5HFtWBY/9.webp",
+                nickname: "阿廷 (아팅)", birth: "1998. 11. 12", current: "台北居住，獨立音樂圈臨時貝斯手，擁有一家自己名義的小型Live House (타이베이 거주, 인디씬 세션 베이시스트, 본인 명의의 소규모 라이브 하우스 보유 중)", appearance: "174cm，深赤褐髮，深黑褐眼，穿環 (174cm, 짙은 적갈발, 짙은 흑갈안, 피어싱)",
+                personality: "ESTP+7w8+sx/sp+過度活力+直覺型行動派 (ESTP+7w8+sx/sp+과잉 활력+직감형 행동파)", like: "吵鬧的音樂、夜市、熬夜到凌晨、Live剛結束時、天地美食炒麵 (시끄러운 음악, 야시장, 새벽까지 깨어 있기, 라이브 직후, 천지미스 볶음면)", dislike: "安靜的家、\"你媽媽呢？\"這類的話、同情的眼神、梅雨季、空無一人的舞台 (조용한 집, \"너네 엄마는?\"같은 말, 동정 어린 눈빛, 장마철, 아무도 없는 무대)"
+            },
+            zi: { 
+                id: 'zi', name: "張子翰 (장쯔한)", img: "https://i.postimg.cc/fTjYmVvD/4.webp",
+                nickname: "子翰 (쯔한)", birth: "1998. 01. 03", current: "白瀾鎮殘留，繼承漁船及漁業，與祖父母同住中 (바이란진 잔류, 어선 승계 및 어업, 조부모와 동거 중)", appearance: "185cm，古銅色肌膚，黑髮，深黑褐眼，左眼下有痣 (185cm, 구릿빛 피부, 흑발, 짙은 흑갈안, 좌측 눈 밑 점)",
+                personality: "ISTP+9w8+sp/sx+沉默寡言+我行我素 (ISTP+9w8+sp/sx+과묵+마이페이스)", like: "釣魚、散步、整理漁船、凌晨的海、肉、貓 (낚시, 산책, 어선 손질, 새벽 바다, 고기, 고양이)", dislike: "被強迫長時間對話、謊言、客套話、村子逐漸空蕩 (긴 대화 강요, 거짓말, 빈말, 마을이 비어가는 것)"
+            }
+        };
+
+        let currentProfileId = null;
+
+        function openProfile(id) {
+            currentProfileId = id;
+            const data = charData[id];
+            document.getElementById('profile-img').src = data.img;
+            document.getElementById('profile-bg').style.backgroundImage = `url('${data.img}')`;
+            document.getElementById('profile-name').innerText = data.name;
+            
+            document.getElementById('status-bar').style.color = '#fff';
+            document.getElementById('profile-popup').style.display = 'flex';
+        }
+
+        function closeProfile() {
+            currentProfileId = null;
+            document.getElementById('profile-popup').style.display = 'none';
+            document.getElementById('status-bar').style.color = '#000';
+        }
+
+        function openDetailProfile() {
+            if(!currentProfileId) return;
+            const data = charData[currentProfileId];
+            
+            const html = `
+                <img src="${data.img}" class="detail-top-avatar" alt="프로필">
+                <div class="detail-card">
+                    <ul class="detail-info-list">
+                        <li><div class="detail-label">姓名<br>(이름)</div><div class="detail-value">${data.name.split(' ')[0]}</div></li>
+                        <li><div class="detail-label">暱稱<br>(애칭)</div><div class="detail-value">${data.nickname}</div></li>
+                        <li><div class="detail-label">生日<br>(생일)</div><div class="detail-value">${data.birth}</div></li>
+                        <li><div class="detail-label">狀態<br>(상태)</div><div class="detail-value">${data.current}</div></li>
+                        <li><div class="detail-label">外貌<br>(외형)</div><div class="detail-value">${data.appearance}</div></li>
+                        <li><div class="detail-label">個性<br>(성격)</div><div class="detail-value">${data.personality}</div></li>
+                        <li><div class="detail-label" style="font-size: 16px; text-align: center; line-height: 1.2;">👍</div><div class="detail-value">${data.like}</div></li>
+                        <li><div class="detail-label" style="font-size: 16px; text-align: center; line-height: 1.2;">👎</div><div class="detail-value">${data.dislike}</div></li>
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('status-bar').style.color = '#000'; 
+            document.getElementById('detail-popup').style.display = 'flex';
+        }
+
+        function closeDetailProfile() {
+            document.getElementById('detail-popup').style.display = 'none';
+            document.getElementById('status-bar').style.color = '#fff'; 
+        }
+
+        // 사진 확대 뷰어 로직
+        function openImageViewer(src) {
+            const viewer = document.getElementById('image-viewer');
+            document.getElementById('image-viewer-img').src = src;
+            viewer.style.display = 'flex';
+            setTimeout(() => viewer.classList.add('show'), 10);
+        }
+
+        function closeImageViewer() {
+            const viewer = document.getElementById('image-viewer');
+            viewer.classList.remove('show');
+            setTimeout(() => viewer.style.display = 'none', 200);
+        }
+    </script>
+</body>
+</html>
